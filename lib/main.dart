@@ -9,6 +9,7 @@ import 'package:wisata_candi_stevencl/screens/home_screen.dart';
 import 'package:wisata_candi_stevencl/screens/profile_screen.dart';
 import 'package:wisata_candi_stevencl/screens/search_screen.dart';
 import 'package:wisata_candi_stevencl/screens/sign_in_screen.dart';
+import 'package:wisata_candi_stevencl/screens/sign_up_screen.dart';
 
 void main() {
   runApp(
@@ -45,7 +46,7 @@ class MyApp extends StatelessWidget {
         ),
         useMaterial3: true,
       ),
-      home: MainScreen(),
+      home: SignUpScreen(),
     );
   }
 }
