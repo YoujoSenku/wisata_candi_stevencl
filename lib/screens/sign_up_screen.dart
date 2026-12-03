@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -8,7 +9,6 @@ class SignUpScreen extends StatefulWidget {
 }
 
 class _SignUpScreenState extends State<SignUpScreen> {
-  // Deklarasi controller untuk membaca input pengguna
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
@@ -16,8 +16,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
   String _errorText = '';
   bool _obscurePassword = true;
 
-  // Metode untuk memproses pendaftaran (Materi 21)
-  void _signUp() {
+  void _signUp() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
     final String name = _nameController.text.trim();
     final String username = _usernameController.text.trim();
     final String password = _passwordController.text.trim();
@@ -29,7 +29,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
         !password.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>]'))) {
       setState(() {
         _errorText =
-        'Minimal 8 karakter, kombinasi [A-Z], [a-z], [0-9], [!@#\\\$%^&*(),.?":{}|<>]';
+            'Minimal 8 karakter, kombinasi [A-Z], [a-z], [0-9], [!@#\\\$%^&*(),.?":{}|<>]';
       });
       return;
     }
@@ -38,13 +38,15 @@ class _SignUpScreenState extends State<SignUpScreen> {
       _errorText = '';
     });
 
-    print('*** Sign up berhasil!');
-    print('Nama: $name');
-    print('Nama Pengguna: $username');
-    print('Password: $password');
+    await prefs.setString('fulname', name);
+    await prefs.setString('username', username);
+    await prefs.setString('password', password);
+
+    if (mounted) {
+      Navigator.pushReplacementNamed(context, '/signin');
+    }
   }
 
-  // Membersihkan controller dari memori saat layar ditutup (Materi 21)
   @override
   void dispose() {
     _nameController.dispose();
@@ -56,9 +58,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Sign Up'),
-      ),
+      appBar: AppBar(title: const Text('Sign Up')),
       body: Center(
         child: SingleChildScrollView(
           child: Padding(
@@ -68,7 +68,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  // 1. Kolom Input Nama Lengkap (Tambahan khusus SignUpScreen)
                   TextFormField(
                     controller: _nameController,
                     decoration: const InputDecoration(
@@ -77,8 +76,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
-
-                  // 2. Kolom Input Nama Pengguna
                   TextFormField(
                     controller: _usernameController,
                     decoration: const InputDecoration(
@@ -87,8 +84,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
-
-                  // 3. Kolom Input Kata Sandi
                   TextFormField(
                     controller: _passwordController,
                     decoration: InputDecoration(
@@ -111,8 +106,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     obscureText: _obscurePassword,
                   ),
                   const SizedBox(height: 20),
-
-                  // 4. Tombol Sign Up
                   ElevatedButton(
                     onPressed: _signUp,
                     child: const Text('Sign Up'),
