@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:encrypt/encrypt.dart' as encrypt;
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -29,7 +30,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
         !password.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>]'))) {
       setState(() {
         _errorText =
-            'Minimal 8 karakter, kombinasi [A-Z], [a-z], [0-9], [!@#\\\$%^&*(),.?":{}|<>]';
+        'Minimal 8 karakter, kombinasi [A-Z], [a-z], [0-9], [!@#\\\$%^&*(),.?":{}|<>]';
       });
       return;
     }
@@ -38,9 +39,23 @@ class _SignUpScreenState extends State<SignUpScreen> {
       _errorText = '';
     });
 
-    await prefs.setString('fulname', name);
-    await prefs.setString('username', username);
-    await prefs.setString('password', password);
+    // Jika name, username, password tidak kosong lakukan enkripsi
+    if (name.isNotEmpty && username.isNotEmpty && password.isNotEmpty) {
+      final encrypt.Key key = encrypt.Key.fromLength(32);
+      final encrypt.IV iv = encrypt.IV.fromLength(16);
+      final encrypt.Encrypter encrypter = encrypt.Encrypter(encrypt.AES(key));
+
+      final encryptedName = encrypter.encrypt(name, iv: iv);
+      final encryptedUsername = encrypter.encrypt(username, iv: iv);
+      final encryptedPassword = encrypter.encrypt(password, iv: iv);
+
+      // Simpan data pengguna terenkripsi beserta key dan iv di SharedPreferences
+      await prefs.setString('fulname', encryptedName.base64);
+      await prefs.setString('username', encryptedUsername.base64);
+      await prefs.setString('password', encryptedPassword.base64);
+      await prefs.setString('key', key.base64);
+      await prefs.setString('iv', iv.base64);
+    }
 
     if (mounted) {
       Navigator.pushReplacementNamed(context, '/signin');
